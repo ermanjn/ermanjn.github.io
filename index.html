@@ -90,6 +90,17 @@
 }
 </script>
 <link rel="stylesheet" href="style.css">
+<style>
+#back-top {
+  position: fixed; right: 18px; bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 100; padding: 10px 17px; min-height: 44px;
+  border: 1px solid #bfa9b6; border-radius: 24px; background: #fcf9f2;
+  color: #703b60; font: 16px Georgia, serif; cursor: pointer;
+  box-shadow: 0 3px 14px #42233620;
+}
+#back-top[hidden] { display: none }
+#back-top:hover, #back-top:focus-visible { background: #703b60; color: white }
+</style>
 </head>
 <body>
 <header>
@@ -121,5 +132,25 @@
 
 </section>
 </main>
+<button id="back-top" type="button" hidden><span aria-hidden="true">↑</span> Back to top</button>
+<script>
+(() => {
+  const button = document.getElementById('back-top');
+  function update() {
+    const remaining = document.documentElement.scrollHeight - innerHeight - scrollY;
+    button.hidden = scrollY <= 0 || remaining > Math.min(180, innerHeight * .25);
+  }
+  button.addEventListener('click', () => {
+    const header = document.querySelector('header');
+    header.tabIndex = -1;
+    header.focus({preventScroll: true});
+    window.scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  });
+  window.addEventListener('scroll', update, {passive:true});
+  window.addEventListener('resize', update);
+  window.addEventListener('load', update);
+  update();
+})();
+</script>
 </body>
 </html>
